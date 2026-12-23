@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>iPhone vs Samsung Quiz</title>
+    <!-- Load Inter font for clean mobile typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables for a sleek, modern dark/light theme */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --apple-color: #e2e8f0;
+            --apple-accent: #38bdf8;
+            --samsung-color: #60a5fa;
+            --samsung-accent: #1d4ed8;
+            --correct: #10b981;
+            --correct-bg: rgba(16, 185, 129, 0.18);
+            --wrong: #ef4444;
+            --wrong-bg: rgba(239, 68, 68, 0.18);
+            --btn-bg: rgba(51, 65, 85, 0.7);
+            --btn-hover: rgba(71, 85, 105, 0.9);
+            --radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            /* Disable tap highlight on mobile for a native app feel */
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        /* Main App Container */
+        .app-container {
+            width: 100%;
+            max-width: 460px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 24px 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            position: relative;
+            overflow: hidden;
+            touch-action: pan-y;
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none;
+            flex-direction: column;
+            animation: fadeIn 0.35s ease forwards;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Start Screen */
+        .logo-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .brand-badge {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .vs-pill {
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.85rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #f8fafc, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        /* Touch Hint Box */
+        .touch-hint {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Primary Action Button */
+        .primary-btn {
+            width: 100%;
+            min-height: 54px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+            color: white;
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.5);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.2s ease;
+        }
+
+        .primary-btn:active {
+            transform: scale(0.97);
+            box-shadow: 0 4px 10px -2px rgba(37, 99, 235, 0.5);
+        }
+
+        /* Quiz Header & Progress */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .level-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(239, 68, 68, 0.2));
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #fde68a;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            align-self: flex-start;
+        }
+
+        .score-badge {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 6px 12px;
+            border-radius: 999px;
+            color: var(--text-main);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 10%;
+            background: linear-gradient(90deg, #38bdf8, #2563eb);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        /* Category Tag */
+        .category-tag {
+            display: inline-block;
+            align-self: flex-start;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #7dd3fc;
+            background: rgba(56, 189, 248, 0.12);
+            padding: 5px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        /* Question Text */
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.4;
+            margin-bottom: 22px;
+            min-height: 70px;
+        }
+
+        /* Options Container */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .option-btn {
+            width: 100%;
+            min-height: 58px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--btn-bg);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.98);
+            background: var(--btn-hover);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background: var(--correct-bg);
+            border-color: var(--correct);
+            color: #d1fae5;
+        }
+
+        .option-btn.wrong {
+            background: var(--wrong-bg);
+            border-color: var(--wrong);
+            color: #fee2e2;
+        }
+
+        .option-icon {
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+
+        /* Feedback Box */
+        .feedback-box {
+            display: none;
+            background: rgba(15, 23, 42, 0.65);
+            border-radius: 14px;
+            padding: 14px;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            color: #e2e8f0;
+            margin-bottom: 18px;
+            border-left: 4px solid #38bdf8;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.correct {
+            border-left-color: var(--correct);
+        }
+
+        .feedback-box.wrong {
+            border-left-color: var(--wrong);
+        }
+
+        .swipe-note {
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+            min-height: 18px;
+        }
+
+        /* Results Screen */
+        .result-score-circle {
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            margin: 8px auto 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.25), rgba(15, 23, 42, 0.6));
+            border: 4px solid #38bdf8;
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.25);
+        }
+
+        .result-score-num {
+            font-size: 2.6rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .result-score-total {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .result-title {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .result-desc {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="app-container" id="app-card">
+        <!-- START SCREEN -->
+        <section class="screen active" id="start-screen">
+            <div class="logo-row">
+                <!-- Simple inline SVG Apple-style phone icon -->
+                <div class="brand-badge" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="2" width="12" height="20" rx="3"></rect>
+                        <line x1="10" y1="5" x2="14" y2="5"></line>
+                        <line x1="11" y1="18" x2="13" y2="18"></line>
+                    </svg>
+                </div>
+                <span class="vs-pill">VS</span>
+                <!-- Simple inline SVG Samsung-style phone icon -->
+                <div class="brand-badge" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="2" width="14" height="20" rx="2"></rect>
+                        <circle cx="12" cy="5.5" r="0.8" fill="#60a5fa"></circle>
+                        <line x1="9" y1="18" x2="15" y2="18"></line>
+                    </svg>
+                </div>
+            </div>
+
+            <h1>iPhone vs Samsung<br>5-Question Quiz</h1>
+            <p class="subtitle">Test your knowledge of Apple and Samsung smartphones—cameras, chips, displays, and iconic features. Score <strong>5/5</strong> to unlock the next level (10 levels total)!</p>
+
+            <div class="touch-hint">
+                <span>👆</span>
+                <span>Tap an answer • Swipe left after answering for next</span>
+            </div>
+
+            <button class="primary-btn" id="start-btn">Start Quiz</button>
+        </section>
+
+        <!-- QUIZ SCREEN -->
+        <section class="screen" id="quiz-screen">
+            <div class="level-pill" id="level-pill">Level 1 of 10 • Warm-Up</div>
+            <div class="quiz-header">
+                <span id="question-counter">Question 1 of 5</span>
+                <span class="score-badge">Score: <span id="score-display">0</span></span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <span class="category-tag" id="category-tag">Display</span>
+            <h2 class="question-text" id="question-text">Loading question...</h2>
+
+            <div class="options-list" id="options-list"></div>
+
+            <div class="feedback-box" id="feedback-box"></div>
+
+            <button class="primary-btn" id="next-btn" style="display: none;">Next Question</button>
+            <div class="swipe-note" id="swipe-note"></div>
+        </section>
+
+        <!-- RESULT SCREEN -->
+        <section class="screen" id="result-screen">
+            <div class="result-score-circle">
+                <span class="result-score-num" id="final-score">0</span>
+                <span class="result-score-total">out of 5</span>
+            </div>
+
+            <h2 class="result-title" id="result-title">Tech Enthusiast!</h2>
+            <p class="result-desc" id="result-desc">You know your smartphones well.</p>
+
+            <button class="primary-btn" id="next-level-btn" style="display: none; margin-bottom: 12px; background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%); box-shadow: 0 10px 20px -5px rgba(245, 158, 11, 0.45);">Start Level 2 →</button>
+            <button class="primary-btn" id="restart-btn">Play Again</button>
+        </section>
+    </main>
+
+    <script>
+        // Level names showing increasing difficulty from Level 1 to Level 10
+        const levelTitles = [
+            "Warm-Up",
+            "Rookie",
+            "Enthusiast",
+            "Power User",
+            "Tech Reviewer",
+            "Spec Nerd",
+            "Hardware Pro",
+            "Chipset Master",
+            "Flagship Legend",
+            "Grandmaster"
+        ];
+
+        // 20 curated iPhone vs Samsung trivia questions (base bank)
+        const baseQuizData = [
+            {
+                category: "Operating System",
+                question: "Which operating system runs on Samsung Galaxy smartphones?",
+                options: ["iOS", "Android", "HarmonyOS", "Windows Mobile"],
+                answer: 1,
+                explanation: "Samsung Galaxy phones run Google's Android OS customized with Samsung's One UI."
+            },
+            {
+                category: "Hardware",
+                question: "Which brand introduced the built-in S Pen stylus on its Ultra flagship phones?",
+                options: ["Apple", "Samsung", "Both", "Neither"],
+                answer: 1,
+                explanation: "Samsung brought the integrated S Pen from the Galaxy Note series directly into the Galaxy S Ultra lineup."
+            },
+            {
+                category: "Biometrics",
+                question: "What 3D facial recognition system is used to unlock modern iPhones?",
+                options: ["Ultrasonic ID", "Iris Scan", "Face ID", "Touch ID"],
+                answer: 2,
+                explanation: "Apple's Face ID uses a TrueDepth camera system to map your face in 3D for secure unlocking."
+            },
+            {
+                category: "Foldables",
+                question: "Which company sells the Galaxy Z Fold and Galaxy Z Flip smartphones?",
+                options: ["Apple", "Samsung", "Both", "Neither"],
+                answer: 1,
+                explanation: "Samsung pioneered mainstream foldable phones with the Galaxy Z Fold and Z Flip lines."
+            },
+            {
+                category: "Ports & Charging",
+                question: "Which charging port do both the iPhone 15/16 series and modern Samsung Galaxy phones use?",
+                options: ["Lightning", "Micro-USB", "USB-C", "MagSafe-only"],
+                answer: 2,
+                explanation: "Apple switched from Lightning to USB-C starting with the iPhone 15 series, matching Samsung's long-time standard."
+            },
+            {
+                category: "AI & Assistants",
+                question: "What is the name of Samsung's built-in voice assistant on Galaxy phones?",
+                options: ["Siri", "Bixby", "Alexa", "Cortana"],
+                answer: 1,
+                explanation: "Samsung phones include Bixby alongside Google Assistant/Gemini, while iPhones use Siri."
+            },
+            {
+                category: "Silicon / Chips",
+                question: "What series of processors does Apple design specifically for the iPhone?",
+                options: ["Snapdragon", "Exynos", "A-series Bionic / Pro", "Dimensity"],
+                answer: 2,
+                explanation: "Apple designs its own A-series chips (like the A17 Pro and A18), whereas Samsung uses Snapdragon or Exynos."
+            },
+            {
+                category: "Displays",
+                question: "What is the name of the pill-shaped cutout at the top of newer Pro iPhones?",
+                options: ["Infinity-O", "Dynamic Island", "Edge Panel", "Notch Bar"],
+                answer: 1,
+                explanation: "Apple's Dynamic Island turns the front camera cutout into an interactive area for live activities and alerts."
+            },
+            {
+                category: "Cameras",
+                question: "Which feature is famous on Samsung's S Ultra phones for extreme long-distance shots?",
+                options: ["Space Zoom (up to 100x)", "Center Stage", "Photonic Engine", "Action Mode"],
+                answer: 0,
+                explanation: "Samsung's Space Zoom combines optical periscope lenses with digital zoom up to 100x."
+            },
+            {
+                category: "Ecosystem",
+                question: "Which quick file-sharing feature is built natively into iPhones?",
+                options: ["Quick Share", "AirDrop", "Nearby Beam", "Smart Switch"],
+                answer: 1,
+                explanation: "iPhones use AirDrop for instant wireless sharing, while Samsung Galaxy phones use Quick Share."
+            },
+            {
+                category: "Charging",
+                question: "What is Apple's magnetic wireless charging system on iPhones called?",
+                options: ["PowerShare", "MagSafe", "QiBeam", "WarpCharge"],
+                answer: 1,
+                explanation: "MagSafe uses a ring of magnets inside the iPhone to snap chargers, wallets, and accessories into place."
+            },
+            {
+                category: "Software",
+                question: "What is the name of Samsung's software skin on top of Android?",
+                options: ["One UI", "OxygenOS", "iOS Lite", "MIUI"],
+                answer: 0,
+                explanation: "Samsung's One UI is designed for comfortable one-handed use and deep customization on Galaxy devices."
+            },
+            {
+                category: "Productivity",
+                question: "Which Samsung feature lets you connect your phone to a monitor for a desktop-like experience?",
+                options: ["Continuity", "Samsung DeX", "AirPlay", "Stage Manager"],
+                answer: 1,
+                explanation: "Samsung DeX turns your Galaxy phone into a PC-like workspace on an external monitor or TV."
+            },
+            {
+                category: "App Stores",
+                question: "Which app store is built exclusively for downloading apps on iPhone?",
+                options: ["Google Play Store", "Galaxy Store", "Apple App Store", "Amazon Appstore"],
+                answer: 2,
+                explanation: "The Apple App Store is the official marketplace for iOS apps, while Samsung phones include both Google Play and the Galaxy Store."
+            },
+            {
+                category: "Hardware Buttons",
+                question: "Which physical button replaced the mute switch on iPhone 15 Pro and iPhone 16 models?",
+                options: ["Bixby Button", "Action Button", "Power Button", "Home Button"],
+                answer: 1,
+                explanation: "The customizable Action Button can mute your phone or quickly launch the camera, flashlight, or shortcuts."
+            },
+            {
+                category: "Displays",
+                question: "What does Apple call its adaptive 120Hz refresh rate technology on Pro iPhones?",
+                options: ["MotionFlow", "ProMotion", "UltraRefresh", "SuperRate"],
+                answer: 1,
+                explanation: "ProMotion dynamically adjusts the screen refresh rate between 1Hz and 120Hz for smooth scrolling and better battery life."
+            },
+            {
+                category: "Biometrics",
+                question: "Where is the fingerprint scanner located on flagship Samsung Galaxy S phones?",
+                options: ["On the back", "Inside the display", "On the top edge", "Removed completely"],
+                answer: 1,
+                explanation: "Flagship Galaxy S phones use an ultrasonic in-display fingerprint sensor hidden right beneath the glass."
+            },
+            {
+                category: "Messaging",
+                question: "What color are message bubbles in Apple's iMessage when texting another iPhone user?",
+                options: ["Green", "Blue", "Purple", "Orange"],
+                answer: 1,
+                explanation: "iMessage uses blue bubbles for Apple-to-Apple chats, while standard SMS/RCS texts appear in green bubbles."
+            },
+            {
+                category: "Charging",
+                question: "What does Samsung call its feature that lets your phone wirelessly charge earbuds or another phone?",
+                options: ["MagSafe Reverse", "Wireless PowerShare", "JuiceSwap", "AirCharge"],
+                answer: 1,
+                explanation: "Wireless PowerShare turns the back of your Galaxy phone into a Qi wireless charging pad for accessories."
+            },
+            {
+                category: "History",
+                question: "In which year was the very first original iPhone released?",
+                options: ["2005", "2007", "2009", "2010"],
+                answer: 1,
+                explanation: "Steve Jobs unveiled the first iPhone in January 2007, and it went on sale in June 2007."
+            }
+        ];
+
+        // Build progressively harder question banks for higher levels
+        const hardQuestionBank = [
+            { category: "Display Tech", question: "What brand name does Samsung use for its adaptive 1-120Hz OLED displays on S Ultra models?", options: ["Dynamic AMOLED 2X", "Liquid Retina XDR", "Fluid OLED Pro", "Super IPS+"], answer: 0, explanation: "Samsung calls its flagship OLED panels Dynamic AMOLED 2X with LTPO adaptive refresh rates." },
+            { category: "Video", question: "Which high-efficiency video format does Apple allow Pro iPhones to record directly to an external SSD?", options: ["ProRes Log", "AV1 Raw", "WMV HD", "CinePak"], answer: 0, explanation: "iPhone Pro models support recording Apple ProRes Log video straight to external USB-C storage." },
+            { category: "Materials", question: "What grade of titanium frame did Samsung introduce on the Galaxy S24 Ultra?", options: ["Grade 2", "Grade 5", "Grade 1", "Grade 9"], answer: 0, explanation: "Samsung uses Grade 2 titanium on the S24 Ultra, while Apple uses Grade 5 titanium on the iPhone 15/16 Pro." },
+            { category: "Sensors", question: "Which brand first put a 200-megapixel main camera sensor in a flagship phone?", options: ["Samsung", "Apple", "Both at once", "Neither"], answer: 0, explanation: "Samsung introduced its 200MP ISOCELL HP2 sensor starting with the Galaxy S23 Ultra." },
+            { category: "Connectivity", question: "Which wireless technology enables precision finding for AirTags and Samsung SmartTag2?", options: ["Ultra-Wideband (UWB)", "Infrared", "NFC only", "FM Radio"], answer: 0, explanation: "Ultra-Wideband (UWB) gives centimeter-level directional tracking for both ecosystems." },
+            { category: "Charging", question: "What is the maximum wired charging wattage on the Samsung Galaxy S24 Ultra?", options: ["45W", "20W", "120W", "10W"], answer: 0, explanation: "Samsung's Ultra flagships support up to 45W Super Fast Charging 2.0." },
+            { category: "Silicon", question: "What manufacturing process node is used for the Apple A18 Pro and Snapdragon 8 Gen 3?", options: ["3nm / 4nm class", "14nm", "28nm", "65nm"], answer: 0, explanation: "Modern flagship phone chips are fabricated on cutting-edge 3nm and 4nm nodes." },
+            { category: "Audio", question: "Which spatial audio format is supported natively by Apple Music on iPhone?", options: ["Dolby Atmos", "DTS:X Ultra only", "FLAC 3D", "MIDI Surround"], answer: 0, explanation: "Apple's Spatial Audio leverages Dolby Atmos for immersive 3D sound." },
+            { category: "Glass", question: "What is the scratch- and drop-resistant glass used on the front of the iPhone 15 and 16 series?", options: ["Ceramic Shield", "Gorilla Glass 3", "Sapphire-only", "Polycarbonate"], answer: 0, explanation: "Apple co-developed Ceramic Shield with Corning to improve drop performance." },
+            { category: "Glass", question: "What anti-reflective glass debuted on the Samsung Galaxy S24 Ultra?", options: ["Gorilla Armor", "Ceramic Shield", "Dragontrail", "Lexan"], answer: 0, explanation: "Corning Gorilla Armor on the S24 Ultra cuts screen glare by up to 75%." },
+            { category: "Modems", question: "Which company supplies the 5G cellular modem inside the iPhone 15 Pro and 16 Pro?", options: ["Qualcomm", "Intel", "MediaTek", "Broadcom"], answer: 0, explanation: "Apple uses Qualcomm Snapdragon X-series 5G modems in its flagship Pro iPhones." },
+            { category: "Cameras", question: "What optical zoom does Apple's Tetraprism telephoto lens provide on the iPhone 15 Pro Max?", options: ["5x", "3x", "10x", "2x"], answer: 0, explanation: "Apple's Tetraprism lens bounces light four times to achieve 5x optical zoom." },
+            { category: "Software", question: "How many years of OS and security updates did Samsung promise starting with the Galaxy S24 series?", options: ["7 years", "2 years", "3 years", "4 years"], answer: 0, explanation: "Samsung committed to 7 years of Android OS upgrades and security patches for the S24 line." },
+            { category: "Water Resistance", question: "What IP rating do flagship iPhone and Samsung Galaxy S phones typically carry?", options: ["IP68", "IP54", "IPX1", "IP20"], answer: 0, explanation: "IP68 means complete dust protection and resistance to continuous water immersion." },
+            { category: "Benchmarks", question: "Which GPU hardware feature did Apple highlight on the A17 Pro for console-style gaming?", options: ["Hardware-accelerated ray tracing", "SLI CrossFire", "CUDA Cores", "Glide 3D"], answer: 0, explanation: "The A17 Pro introduced hardware-accelerated ray tracing to iPhone for realistic lighting." },
+            { category: "Display", question: "What is the peak outdoor brightness of the Galaxy S24 Ultra display?", options: ["2,600 nits", "800 nits", "1,200 nits", "450 nits"], answer: 0, explanation: "The S24 Ultra reaches up to 2,600 nits peak brightness for crisp outdoor visibility." },
+            { category: "Security", question: "What is Samsung's defense-grade security platform built into Galaxy phones?", options: ["Samsung Knox", "Secure Enclave", "BitLocker", "Gatekeeper"], answer: 0, explanation: "Samsung Knox protects Galaxy hardware and data, while Apple uses the Secure Enclave." },
+            { category: "Storage", question: "What fast internal storage standard do flagship Samsung Galaxy S Ultra phones use?", options: ["UFS 4.0", "eMMC 5.1", "SATA III", "SDHC"], answer: 0, explanation: "UFS 4.0 delivers dramatically faster read/write speeds for apps and 4K/8K video." },
+            { category: "Emergency", question: "Which feature lets iPhones send emergency SOS messages when you have no cellular or Wi-Fi signal?", options: ["Emergency SOS via satellite", "AirDrop SOS", "Bluetooth Mesh", "FM Beacon"], answer: 0, explanation: "Apple introduced Emergency SOS via satellite starting with the iPhone 14 series." },
+            { category: "Foldables", question: "What is the hinge type Samsung introduced on the Galaxy Z Flip5 / Fold5 so they close completely flat?", options: ["Flex Hinge", "ButterFly Hinge", "Scissor Hinge", "Pivot Bar"], answer: 0, explanation: "Samsung's dual-rail Flex Hinge eliminates the gap when folded shut." }
+        ];
+
+        // DOM Elements
+        const appCard = document.getElementById('app-card');
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const nextLevelBtn = document.getElementById('next-level-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        const levelPill = document.getElementById('level-pill');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressFill = document.getElementById('progress-fill');
+        const categoryTag = document.getElementById('category-tag');
+        const questionText = document.getElementById('question-text');
+        const optionsList = document.getElementById('options-list');
+        const feedbackBox = document.getElementById('feedback-box');
+        const swipeNote = document.getElementById('swipe-note');
+
+        const finalScore = document.getElementById('final-score');
+        const resultTitle = document.getElementById('result-title');
+        const resultDesc = document.getElementById('result-desc');
+
+        // Game State
+        const MAX_LEVEL = 10;
+        const QUESTIONS_PER_LEVEL = 5;
+        let currentLevel = 1;
+        let quizData = [];
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // Helper: Shuffle an array (Fisher-Yates)
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Build 5 questions for the given level, mixing in more hard questions as level rises
+        function buildLevelQuestions(level) {
+            const hardCount = Math.min(QUESTIONS_PER_LEVEL, Math.round(((level - 1) / (MAX_LEVEL - 1)) * QUESTIONS_PER_LEVEL));
+            const baseCount = QUESTIONS_PER_LEVEL - hardCount;
+            const pickedBase = shuffle(baseQuizData).slice(0, baseCount);
+            const pickedHard = shuffle(hardQuestionBank).slice(0, hardCount);
+            return shuffle([...pickedBase, ...pickedHard]);
+        }
+
+        // Touch Gesture Tracking
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        // Web Audio API Sound Effects (no external URLs needed)
+        let audioCtx = null;
+
+        /**
+         * Initialize or resume the Web Audio context on user interaction
+         */
+        function getAudioContext() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                return audioCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        /**
+         * Play a crisp upward chime when starting or replaying the quiz
+         */
+        function playStartSound() {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const notes = [392.0, 523.25, 659.25]; // G4, C5, E5
+            notes.forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.07);
+                gain.gain.setValueAtTime(0.14, now + i * 0.07);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.25);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + i * 0.07);
+                osc.stop(now + i * 0.07 + 0.26);
+            });
+        }
+
+        /**
+         * Play a happy two-note chime for a correct answer
+         */
+        function playCorrectSound() {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const notes = [523.25, 783.99]; // C5 -> G5
+            notes.forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + i * 0.09);
+                gain.gain.setValueAtTime(0.18, now + i * 0.09);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + i * 0.09);
+                osc.stop(now + i * 0.09 + 0.36);
+            });
+        }
+
+        /**
+         * Play a gentle low buzzer for a wrong answer
+         */
+        function playWrongSound() {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.linearRampToValueAtTime(135, now + 0.28);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.32);
+        }
+
+        /**
+         * Play a synthesized crowd clapping and cheering celebration for high scores
+         */
+        function playCrowdCheerSound() {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const duration = 2.6;
+
+            // Create a reusable white noise buffer for clapping
+            const bufferSize = ctx.sampleRate * 0.12;
+            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+
+            // Layered rhythmic claps to simulate an applauding crowd
+            for (let t = 0; t < duration; t += 0.065) {
+                const clapStart = now + t + Math.random() * 0.04;
+                const src = ctx.createBufferSource();
+                src.buffer = noiseBuffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(900 + Math.random() * 900, clapStart);
+                filter.Q.setValueAtTime(1.2, clapStart);
+
+                const gain = ctx.createGain();
+                const envelopePeak = (t < duration - 0.5 ? 0.14 : 0.06) * (0.6 + Math.random() * 0.6);
+                gain.gain.setValueAtTime(0.001, clapStart);
+                gain.gain.linearRampToValueAtTime(envelopePeak, clapStart + 0.008);
+                gain.gain.exponentialRampToValueAtTime(0.001, clapStart + 0.08);
+
+                src.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+                src.start(clapStart);
+                src.stop(clapStart + 0.1);
+            }
+
+            // Warm cheering chord swell behind the clapping
+            const cheerFreqs = [523.25, 659.25, 783.99, 1046.5]; // C5 major chord
+            cheerFreqs.forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + 0.05);
+                osc.frequency.linearRampToValueAtTime(freq * 1.015, now + 1.1);
+                osc.frequency.linearRampToValueAtTime(freq, now + 2.2);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.045, now + 0.25 + idx * 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 2.3);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 2.4);
+            });
+        }
+
+        /**
+         * Switch active UI screen
+         */
+        function showScreen(screenEl) {
+            [startScreen, quizScreen, resultScreen].forEach(s => s.classList.remove('active'));
+            screenEl.classList.add('active');
+        }
+
+        /**
+         * Subtle haptic feedback for supported phones
+         */
+        function vibrate(pattern) {
+            try {
+                if (navigator.vibrate) {
+                    navigator.vibrate(pattern);
+                }
+            } catch (e) {
+                // Ignore if vibration API is blocked
+            }
+        }
+
+        /**
+         * Start or reset the quiz at a specific level
+         */
+        function startQuiz(level = 1) {
+            playStartSound();
+            currentLevel = level;
+            quizData = buildLevelQuestions(currentLevel);
+            currentIndex = 0;
+            score = 0;
+            scoreDisplay.textContent = score;
+            levelPill.textContent = `Level ${currentLevel} of ${MAX_LEVEL} • ${levelTitles[currentLevel - 1]}`;
+            showScreen(quizScreen);
+            loadQuestion();
+        }
+
+        /**
+         * Render the current question and answer buttons
+         */
+        function loadQuestion() {
+            answered = false;
+            const q = quizData[currentIndex];
+
+            questionCounter.textContent = `Question ${currentIndex + 1} of ${quizData.length}`;
+            progressFill.style.width = `${((currentIndex + 1) / quizData.length) * 100}%`;
+            categoryTag.textContent = q.category;
+            questionText.textContent = q.question;
+
+            // Reset feedback and next button
+            feedbackBox.className = 'feedback-box';
+            feedbackBox.textContent = '';
+            nextBtn.style.display = 'none';
+            swipeNote.textContent = '';
+            optionsList.innerHTML = '';
+
+            // Create large touch-friendly option buttons
+            q.options.forEach((optionText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.type = 'button';
+                btn.innerHTML = `<span>${optionText}</span><span class="option-icon"></span>`;
+                btn.addEventListener('click', () => handleAnswer(idx, btn));
+                optionsList.appendChild(btn);
+            });
+        }
+
+        /**
+         * Handle user tapping an answer option
+         */
+        function handleAnswer(selectedIndex, selectedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const q = quizData[currentIndex];
+            const buttons = optionsList.querySelectorAll('.option-btn');
+            const isCorrect = selectedIndex === q.answer;
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                score++;
+                scoreDisplay.textContent = score;
+                selectedBtn.classList.add('correct');
+                selectedBtn.querySelector('.option-icon').textContent = '✓';
+                feedbackBox.className = 'feedback-box show correct';
+                feedbackBox.innerHTML = `<strong>Correct!</strong> ${q.explanation}`;
+                playCorrectSound();
+                vibrate(35);
+            } else {
+                // bimbimbambam
+                selectedBtn.classList.add('wrong');
+                selectedBtn.querySelector('.option-icon').textContent = '✕';
+                const correctBtn = buttons[q.answer];
+                correctBtn.classList.add('correct');
+                correctBtn.querySelector('.option-icon').textContent = '✓';
+                feedbackBox.className = 'feedback-box show wrong';
+                feedbackBox.innerHTML = `<strong>Not quite.</strong> ${q.explanation}`;
+                playWrongSound();
+                vibrate([40, 40, 40]);
+            }
+
+            nextBtn.textContent = currentIndex === quizData.length - 1 ? 'See Results' : 'Next Question';
+            nextBtn.style.display = 'block';
+            swipeNote.textContent = 'Tip: Swipe left anywhere on the card to continue →';
+        }
+
+        /**
+         * Advance to the next question or results screen
+         */
+        function goToNext() {
+            if (!answered) return;
+            if (currentIndex < quizData.length - 1) {
+                currentIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        /**
+         * Display the final score summary
+         */
+        function showResults() {
+            finalScore.textContent = score;
+            nextLevelBtn.style.display = 'none';
+
+            if (score === QUESTIONS_PER_LEVEL && currentLevel < MAX_LEVEL) {
+                resultTitle.textContent = `Level ${currentLevel} Cleared! 🏆`;
+                resultDesc.textContent = `Perfect 5/5! You unlocked Level ${currentLevel + 1}: ${levelTitles[currentLevel]}.`;
+                nextLevelBtn.textContent = `Start Level ${currentLevel + 1} →`;
+                nextLevelBtn.style.display = 'block';
+                playCrowdCheerSound();
+            } else if (score === QUESTIONS_PER_LEVEL && currentLevel === MAX_LEVEL) {
+                resultTitle.textContent = 'Grandmaster Champion! 👑';
+                resultDesc.textContent = 'Unbelievable! You conquered all 10 levels with a perfect 5/5!';
+                playCrowdCheerSound();
+            } else if (score >= 4) {
+                resultTitle.textContent = 'Great Job! 🔥';
+                resultDesc.textContent = `You scored ${score}/5 on Level ${currentLevel}. Get 5/5 to unlock Level ${Math.min(MAX_LEVEL, currentLevel + 1)}!`;
+                playCrowdCheerSound();
+            } else if (score >= 3) {
+                resultTitle.textContent = 'Solid Effort! 📱';
+                resultDesc.textContent = `Good run on Level ${currentLevel}—try again to hit 5/5!`;
+            } else {
+                resultTitle.textContent = 'Good Warm-Up! 💡';
+                resultDesc.textContent = `Keep practicing Level ${currentLevel} and you'll level up in no time.`;
+            }
+            showScreen(resultScreen);
+        }
+
+        // Button Click Events
+        startBtn.addEventListener('click', () => startQuiz(1));
+        nextBtn.addEventListener('click', goToNext);
+        nextLevelBtn.addEventListener('click', () => startQuiz(currentLevel + 1));
+        restartBtn.addEventListener('click', () => startQuiz(currentLevel));
+
+        // Mobile Touch Swipe Controls (swipe left to advance after answering)
+        appCard.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        appCard.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const swipeDistance = touchStartX - touchEndX;
+            if (quizScreen.classList.contains('active') && answered && swipeDistance > 60) {
+                goToNext();
+            }
+        }, { passive: true });
+    </script>
+</body>
+</html>
